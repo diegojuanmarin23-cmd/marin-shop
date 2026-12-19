@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marín Shop - Accesorios Tech &amp; iPhone</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configuración de paleta y tokens visuales de Marín Shop
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#009FE3',
+              sky: '#0EA5E9',
+              dark: '#0284C7',
+              ice: '#F0F8FF',
+              iceSoft: '#EBF6FE',
+            },
+            ink: {
+              DEFAULT: '#0F172A',
+              slate: '#1E293B',
+              muted: '#64748B',
+            }
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+            cardHover: '0 10px 28px -4px rgba(0, 159, 227, 0.14), 0 2px 6px 0 rgba(15, 23, 42, 0.04)',
+            pill: '0 4px 14px rgba(0, 159, 227, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Degradado suave blanco / azul hielo */
+    .hero-gradient {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 55%, #EBF6FE 100%);
+    }
+
+    /* Transición suave al cambiar de color de producto */
+    .fade-swap {
+      animation: fadeSwap 0.25s ease-out;
+    }
+    @keyframes fadeSwap {
+      0% { opacity: 0.45; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Estados del toast inferior */
+    .toast-enter {
+      transform: translateY(0) translateX(-50%);
+      opacity: 1;
+    }
+    .toast-exit {
+      transform: translateY(18px) translateX(-50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Ocultar scrollbar horizontal en barra de filtros */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-ink antialiased overflow-x-hidden">
+
+  <!-- ==================== 1. HEADER STICKY ==================== -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <a href="#inicio" class="flex items-center gap-3 group focus:outline-none">
+        <img
+          src="https://i.postimg.cc/MT3Ndy5M/84426A73-339B-4B96-8511-B974C531AA54.jpg"
+          alt="Logo Marín Shop"
+          onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'text-lg sm:text-xl font-extrabold text-brand tracking-tight',textContent:'M'}));"
+          class="h-11 w-auto max-w-[140px] object-contain mix-blend-multiply select-none transition-transform duration-200 group-hover:scale-105 shrink-0"
+        />
+        <div class="leading-tight">
+          <h1 class="text-lg sm:text-xl font-extrabold text-ink tracking-tight">Marín Shop</h1>
+          <p class="text-[11px] sm:text-xs font-medium text-brand">Accesorios Tech &amp; iPhone</p>
+        </div>
+      </a>
+
+      <button
+        id="openCartBtn"
+        type="button"
+        aria-label="Abrir carrito de compras"
+        class="flex items-center gap-2 bg-brand hover:bg-brand-dark active:scale-95 text-white font-semibold text-sm px-4 sm:px-5 py-2.5 rounded-full shadow-pill transition-all cursor-pointer"
+      >
+        <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span>Carrito</span>
+        <span
+          id="cartCountBadge"
+          class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-white text-brand text-xs font-extrabold leading-none"
+        >0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 2. SECCIÓN DE BIENVENIDA ==================== -->
+  <section id="inicio" class="hero-gradient border-b border-sky-100/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 md:py-16 text-center">
+      <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-[#E0F2FE] border border-sky-200/70 mb-4 sm:mb-5">
+        <span class="text-[11px] sm:text-xs font-bold tracking-wider uppercase text-[#0369A1]">
+          PRECIOS ECONÓMICOS &bull; ENTREGAS RÁPIDAS
+        </span>
+      </div>
+
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-ink tracking-tight leading-[1.15] mb-3 sm:mb-4">
+        Bienvenido a Marín Shop, somos tu mejor opción
+      </h2>
+
+      <p class="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-ink-muted leading-relaxed mb-7 sm:mb-8">
+        Esperamos que encuentres lo que necesitas para tu iPhone y tu contenido.
+      </p>
+
+      <div class="inline-flex flex-wrap items-center justify-center gap-3 p-2 rounded-2xl bg-sky-50/90 border border-sky-100 shadow-sm">
+        <a
+          href="#catalogo"
+          class="bg-brand hover:bg-brand-dark active:scale-[0.98] text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-pill transition-all cursor-pointer"
+        >
+          Ver catálogo
+        </a>
+        <button
+          id="heroOpenCartBtn"
+          type="button"
+          class="bg-white hover:bg-sky-50 active:scale-[0.98] text-brand border border-sky-200 font-semibold text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer"
+        >
+          Ver carrito
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. CATÁLOGO SIEMPRE VISIBLE ==================== -->
+  <main id="catalogo" class="flex-1 w-full bg-white">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6 sm:mb-8">
+        <div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+            Catálogo de Accesorios Tech
+          </h3>
+          <p class="text-sm sm:text-base text-ink-muted mt-1.5">
+            Toca las fotos o botones para cambiar de color y elige tu modelo de iPhone en forros y vidrios templados.
+          </p>
+        </div>
+        <div class="text-xs sm:text-sm font-medium text-ink-muted shrink-0">
+          Mostrando <span id="visibleCount" class="font-bold text-ink">8</span> productos
+        </div>
+      </div>
+
+      <!-- Filtros por categoría -->
+      <div
+        id="filterBar"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0"
+        role="tablist"
+        aria-label="Filtrar productos por categoría"
+      ></div>
+
+      <!-- Grid de productos -->
+      <div
+        id="productsGrid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+      ></div>
+    </section>
+  </main>
+
+  <!-- ==================== 5. FOOTER ==================== -->
+  <footer class="w-full bg-brand-ice border-t border-sky-100 py-10 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2.5 mb-2">
+        <span class="w-7 h-7 rounded-lg bg-brand text-white font-extrabold text-sm flex items-center justify-center shadow-sm">M</span>
+        <p class="text-lg font-extrabold text-ink tracking-tight">Marín Shop</p>
+      </div>
+      <p class="text-xs sm:text-sm text-ink-muted mb-6">
+        Accesorios tech y de iPhone económicos &bull; Entregas rápidas
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <!-- WhatsApp directo -->
+        <a
+          href="https://wa.me/584125902427?text=%C2%A1Hola%20Mar%C3%ADn%20Shop!%20Vengo%20de%20la%20p%C3%A1gina%20web%20y%20tengo%20una%20consulta."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-sm transition-all"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c.02 4.54-3.68 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.47-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z" />
+          </svg>
+          <span>WhatsApp: 0412-5902427</span>
+        </a>
+
+        <!-- Instagram (Próximamente) -->
+        <button
+          id="instagramBtn"
+          type="button"
+          class="inline-flex items-center gap-2 bg-white hover:bg-sky-50 text-ink-slate border border-slate-200 font-semibold text-sm px-5 py-2.5 rounded-full transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
+          <span>Instagram</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Próximamente</span>
+        </button>
+
+        <!-- TikTok (Próximamente) -->
+        <button
+          id="tiktokBtn"
+          type="button"
+          class="inline-flex items-center gap-2 bg-white hover:bg-sky-50 text-ink-slate border border-slate-200 font-semibold text-sm px-5 py-2.5 rounded-full transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-ink" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+          </svg>
+          <span>TikTok</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Próximamente</span>
+        </button>
+      </div>
+
+      <p class="text-[11px] sm:text-xs text-slate-400 mt-7">
+        &copy; <span id="currentYear"></span> Marín Shop. Todos los derechos reservados.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== 4. CARRITO LATERAL (DRAWER) ==================== -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+    <div id="cartBackdrop" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] transition-opacity"></div>
+
+    <aside
+      id="cartPanel"
+      class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cartTitle"
+    >
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-iceSoft text-brand flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <h2 id="cartTitle" class="text-lg font-extrabold text-ink">Tu Carrito</h2>
+        </div>
+        <button
+          id="closeCartBtn"
+          type="button"
+          aria-label="Cerrar carrito"
+          class="p-2 rounded-full text-slate-400 hover:text-ink hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto px-5 py-4 space-y-3 bg-slate-50/50"></div>
+
+      <div class="px-5 py-4 border-t border-slate-200 bg-white space-y-2.5">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-sm font-medium text-ink-muted">Total estimado</span>
+          <span id="cartTotal" class="text-2xl font-extrabold text-brand">$0</span>
+        </div>
+
+        <a
+          id="whatsappCheckoutLink"
+          href="https://wa.me/584125902427"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-disabled="true"
+          class="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] active:scale-[0.99] text-white font-bold text-sm sm:text-base py-3.5 rounded-xl shadow-sm transition-all opacity-50 pointer-events-none"
+        >
+          <span>Confirmar pedido por WhatsApp</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="copyOrderBtn"
+            type="button"
+            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-brand bg-brand-ice hover:bg-sky-100 transition-colors cursor-pointer"
+          >
+            Copiar pedido
+          </button>
+          <button
+            id="clearCartBtn"
+            type="button"
+            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+          >
+            Vaciar carrito
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 toast-exit z-50 flex items-center gap-2.5 bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full shadow-xl transition-all duration-300 max-w-[92vw] text-center"
+  >
+    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand text-white text-xs shrink-0">✓</span>
+    <span id="toastMessage">¡Agregado al carrito!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT VANILLA ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const WHATSAPP_NUMBER = '584125902427';
+      const CART_STORAGE_KEY = 'marinshop_cart_clean_v1';
+
+      const IPHONE_MODELS = [
+        'iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max',
+        'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max',
+        'iPhone 13', 'iPhone 13 Pro', 'iPhone 13 Pro Max',
+        'iPhone 14', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
+        'iPhone 15', 'iPhone 15 Pro', 'iPhone 15 Pro Max',
+        'iPhone 16', 'iPhone 16 Pro', 'iPhone 16 Pro Max'
+      ];
+
+      const CATEGORIES = ['Todos', 'iPhone', 'Audio', 'Carga', 'Contenido', 'Protección'];
+
+      const PRODUCTS = [
+        {
+          id: 'apple-watch-nike',
+          name: 'Apple Watch Nike Pro Serie 11',
+          price: 27,
+          category: 'iPhone',
+          description: 'Reloj completo Apple Watch Nike Pro Serie 11. Toca la foto o los botones para alternar entre Negro y Blanco.',
+          variants: [
+            { label: 'Negro', image: 'https://i.postimg.cc/QC5sR4H1/IMG-7131.jpg' },
+            { label: 'Blanco', image: 'https://i.postimg.cc/FFq4h442/IMG-7130.jpg' }
+          ],
+          selectedVariantIndex: 0,
+          stock: true
+        },
+        {
+          id: 'airpods-pro',
+          name: 'AirPods Pro',
+          price: 15,
+          category: 'Audio',
+          description: 'Audífonos inalámbricos económicos con estuche de carga, buen sonido para música y llamadas.',
+          image: 'https://i.postimg.cc/HLKqd0GY/IMG-7123.jpg',
+          stock: true
+        },
+        {
+          id: 'cargador-20w',
+          name: 'Cargador Rápido 20W USB-C',
+          price: 10,
+          category: 'Carga',
+          description: 'Taco de 20W más cable de carga rápida para iPhone.',
+          image: 'https://i.postimg.cc/HxXhmf4q/IMG-7129.jpg',
+          stock: true
+        },
+        {
+          id: 'corneta-jbl',
+          name: 'Corneta JBL Mini Bluetooth',
+          price: 18,
+          category: 'Audio',
+          description: 'Corneta portátil con buen bajo y batería duradera. Toca la foto o los botones para cambiar de color.',
+          variants: [
+            { label: 'Negro', image: 'https://i.postimg.cc/zGhDsfHF/IMG-7126.jpg' },
+            { label: 'Celeste', image: 'https://i.postimg.cc/nh9Whb0Y/IMG-7127.jpg' },
+            { label: 'Blanco', image: 'https://i.postimg.cc/3R1xtb4f/IMG-7128.jpg' }
+          ],
+          selectedVariantIndex: 0,
+          stock: true
+        },
+        {
+          id: 'aro-de-luz',
+          name: 'Aro de Luz LED con Trípode',
+          price: 16,
+          category: 'Contenido',
+          description: 'Ideal para crear contenido, grabar videos, TikToks y fotos con excelente iluminación.',
+          image: 'https://i.postimg.cc/634NvjVH/IMG-7132.jpg',
+          stock: true
+        },
+        {
+          id: 'forros-silicona',
+          name: 'Forros de Silicona iPhone',
+          price: 5,
+          category: 'iPhone',
+          description: 'Forro protector de silicona en varios colores. Elige tu modelo base, Pro o Pro Max del 11 al 16.',
+          image: 'https://i.postimg.cc/kXnprYVS/IMG-7133.jpg',
+          models: IPHONE_MODELS,
+          selectedModel: 'iPhone 13 Pro Max',
+          stock: true
+        },
+        {
+          id: 'vidrio-templado',
+          name: 'Vidrio Templado',
+          price: 5,
+          category: 'Protección',
+          description: 'Protector de pantalla de vidrio templado resistente a golpes y rayones para tu iPhone.',
+          image: 'https://i.postimg.cc/rmXfffXP/IMG-7150.jpg',
+          models: IPHONE_MODELS,
+          selectedModel: 'iPhone 13 Pro Max',
+          stock: true
+        },
+        {
+          id: 'microfono-lavalier',
+          name: 'Micrófono Inalámbrico Lavalier',
+          price: 14,
+          category: 'Contenido',
+          description: 'Micrófono de solapa inalámbrico plug & play ideal para videos, entrevistas y TikToks.',
+          image: 'https://i.postimg.cc/8CWHfLJk/IMG-7151.jpg',
+          stock: false
+        }
+      ];
+
+      let activeCategory = 'Todos';
+      let cart = [];
+
+      function loadCart() {
+        try {
+          const raw = localStorage.getItem(CART_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveCart() {
+        try {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        } catch (err) { /* noop */ }
+      }
+
+      cart = loadCart();
+
+      // Referencias DOM
+      const filterBar = document.getElementById('filterBar');
+      const productsGrid = document.getElementById('productsGrid');
+      const visibleCount = document.getElementById('visibleCount');
+      const cartCountBadge = document.getElementById('cartCountBadge');
+      const openCartBtn = document.getElementById('openCartBtn');
+      const heroOpenCartBtn = document.getElementById('heroOpenCartBtn');
+      const closeCartBtn = document.getElementById('closeCartBtn');
+      const cartOverlay = document.getElementById('cartOverlay');
+      const cartBackdrop = document.getElementById('cartBackdrop');
+      const cartPanel = document.getElementById('cartPanel');
+      const cartItemsContainer = document.getElementById('cartItemsContainer');
+      const cartTotal = document.getElementById('cartTotal');
+      const clearCartBtn = document.getElementById('clearCartBtn');
+      const copyOrderBtn = document.getElementById('copyOrderBtn');
+      const whatsappCheckoutLink = document.getElementById('whatsappCheckoutLink');
+      const instagramBtn = document.getElementById('instagramBtn');
+      const tiktokBtn = document.getElementById('tiktokBtn');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const currentYear = document.getElementById('currentYear');
+
+      currentYear.textContent = new Date().getFullYear();
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('toast-exit');
+        toast.classList.add('toast-enter');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('toast-enter');
+          toast.classList.add('toast-exit');
+        }, 2300);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getProductImage(product) {
+        if (product.variants && product.variants.length > 0) {
+          return product.variants[product.selectedVariantIndex].image;
+        }
+        return product.image;
+      }
+
+      function getVariantLabel(product) {
+        const parts = [];
+        if (product.variants && product.variants.length > 0) {
+          parts.push(product.variants[product.selectedVariantIndex].label);
+        }
+        if (product.selectedModel) {
+          parts.push(product.selectedModel);
+        }
+        return parts.join(' • ') || 'Estándar';
+      }
+
+      // ---------- FILTROS ----------
+      function renderFilters() {
+        filterBar.innerHTML = CATEGORIES.map(cat => {
+          const isActive = cat === activeCategory;
+          return `
+            <button
+              type="button"
+              data-category="${cat}"
+              role="tab"
+              aria-selected="${isActive}"
+              class="px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                isActive
+                  ? 'bg-brand text-white shadow-pill'
+                  : 'bg-white text-ink-muted border border-slate-200 hover:border-brand hover:text-brand'
+              }"
+            >
+              ${cat}
+            </button>
+          `;
+        }).join('');
+
+        filterBar.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.dataset.category;
+            renderFilters();
+            renderProducts();
+          });
+        });
+      }
+
+      // ---------- CATÁLOGO ----------
+      function renderProducts() {
+        const filtered = activeCategory === 'Todos'
+          ? PRODUCTS
+          : PRODUCTS.filter(p => p.category === activeCategory);
+
+        visibleCount.textContent = filtered.length;
+
+        productsGrid.innerHTML = filtered.map(product => {
+          const hasVariants = Array.isArray(product.variants) && product.variants.length > 1;
+          const imgSrc = getProductImage(product);
+          const isOutOfStock = !product.stock;
+
+          const variantButtons = hasVariants ? `
+            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-ink-muted mr-1">Color:</span>
+              ${product.variants.map((v, idx) => {
+                const active = idx === product.selectedVariantIndex;
+                return `
+                  <button
+                    type="button"
+                    data-action="select-variant"
+                    data-id="${product.id}"
+                    data-index="${idx}"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-brand text-white shadow-sm'
+                        : 'bg-white text-ink-slate border border-slate-200 hover:border-brand hover:text-brand'
+                    }"
+                  >
+                    ${v.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : '';
+
+          const modelSelect = product.models ? `
+            <div class="mt-3">
+              <label for="model-${product.id}" class="block text-xs font-semibold text-ink-slate mb-1.5">
+                Elige tu modelo de iPhone:
+              </label>
+              <select
+                id="model-${product.id}"
+                data-action="select-model"
+                data-id="${product.id}"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
+              >
+                ${product.models.map(m => `
+                  <option value="${m}" ${m === product.selectedModel ? 'selected' : ''}>${m}</option>
+                `).join('')}
+              </select>
+              <p class="text-xs font-semibold text-emerald-600 mt-1.5">
+                ✓ Disponible para ${product.selectedModel}
+              </p>
+            </div>
+          ` : isOutOfStock ? `
+            <p class="text-xs font-semibold text-red-500 mt-2.5">✕ Agotado por el momento</p>
+          ` : '';
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200/90 shadow-card ${isOutOfStock ? 'opacity-80' : 'hover:shadow-cardHover'} transition-all duration-300 flex flex-col overflow-hidden group">
+              <div
+                class="relative bg-[#F8FAFC] h-56 sm:h-60 flex items-center justify-center rounded-t-2xl overflow-hidden ${hasVariants && !isOutOfStock ? 'cursor-pointer' : ''}"
+                ${hasVariants && !isOutOfStock ? `data-action="cycle-photo" data-id="${product.id}" title="Toca para cambiar de color"` : ''}
+              >
+                <img
+                  src="${imgSrc}"
+                  alt="${escapeHtml(product.name)}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/400x300/F0F8FF/009FE3?text=Marin+Shop';"
+                  class="w-full h-full object-contain p-3 transition-transform duration-300 fade-swap ${
+                    isOutOfStock ? 'opacity-55 grayscale-[45%]' : 'group-hover:scale-105'
+                  }"
+                />
+
+                <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-ink-muted text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-slate-200/70 shadow-sm">
+                  ${product.category}
+                </span>
+
+                ${isOutOfStock ? `
+                  <span class="absolute top-3 right-3 bg-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+                    Agotado
+                  </span>
+                ` : ''}
+
+                ${hasVariants && !isOutOfStock ? `
+                  <span class="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm text-brand text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm border border-sky-100">
+                    Clic para cambiar (${product.selectedVariantIndex + 1}/${product.variants.length})
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="p-5 flex-1 flex flex-col">
+                <div class="flex items-start justify-between gap-3">
+                  <h4 class="text-base sm:text-[17px] font-extrabold text-ink leading-snug">
+                    ${product.name}
+                  </h4>
+                  <span class="text-lg sm:text-xl font-extrabold ${isOutOfStock ? 'text-slate-400 line-through' : 'text-brand'} shrink-0">
+                    $${product.price}
+                  </span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-ink-muted leading-relaxed mt-1.5">
+                  ${product.description}
+                </p>
+
+                ${variantButtons}
+                ${modelSelect}
+
+                <div class="mt-auto pt-4">
+                  ${isOutOfStock ? `
+                    <button
+                      type="button"
+                      disabled
+                      class="w-full bg-slate-200 text-slate-500 font-bold text-sm py-3 rounded-xl cursor-not-allowed"
+                    >
+                      Agotado
+                    </button>
+                  ` : `
+                    <button
+                      type="button"
+                      data-action="add-to-cart"
+                      data-id="${product.id}"
+                      class="w-full bg-brand hover:bg-brand-dark active:scale-[0.98] text-white font-bold text-sm py-3 rounded-xl shadow-sm hover:shadow-pill transition-all cursor-pointer"
+                    >
+                      Agregar al carrito
+                    </button>
+                  `}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        productsGrid.querySelectorAll('[data-action="select-variant"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const prod = PRODUCTS.find(p => p.id === btn.dataset.id);
+            if (!prod) return;
+            prod.selectedVariantIndex = parseInt(btn.dataset.index, 10);
+            renderProducts();
+          });
+        });
+
+        productsGrid.querySelectorAll('[data-action="cycle-photo"]').forEach(area => {
+          area.addEventListener('click', () => {
+            const prod = PRODUCTS.find(p => p.id === area.dataset.id);
+            if (!prod || !prod.variants) return;
+            prod.selectedVariantIndex = (prod.selectedVariantIndex + 1) % prod.variants.length;
+            renderProducts();
+          });
+        });
+
+        productsGrid.querySelectorAll('[data-action="select-model"]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const prod = PRODUCTS.find(p => p.id === sel.dataset.id);
+            if (!prod) return;
+            prod.selectedModel = sel.value;
+            renderProducts();
+          });
+        });
+
+        productsGrid.querySelectorAll('[data-action="add-to-cart"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            addToCart(btn.dataset.id);
+          });
+        });
+      }
+
+      // ---------- CARRITO ----------
+      function addToCart(productId) {
+        const prod = PRODUCTS.find(p => p.id === productId);
+        if (!prod || !prod.stock) return;
+
+        const variant = getVariantLabel(prod);
+        const image = getProductImage(prod);
+        const key = `${prod.id}::${variant}`;
+
+        const existing = cart.find(item => item.key === key);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({
+            key,
+            id: prod.id,
+            name: prod.name,
+            price: prod.price,
+            variant,
+            image,
+            qty: 1
+          });
+        }
+
+        saveCart();
+        updateCartUI();
+        showToast(`¡${prod.name} agregado al carrito!`);
+      }
+
+      function buildOrderMessage() {
+        const lines = cart.map(item =>
+          `• ${item.qty}x ${item.name} (${item.variant}) — $${item.price * item.qty}`
+        );
+        const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        return [
+          '¡Hola Marín Shop! Quiero confirmar mi pedido:',
+          '',
+          ...lines,
+          '',
+          `*Total estimado: $${total}*`,
+          '¿Tienen disponibilidad para coordinar pago y entrega?'
+        ].join('\n');
+      }
+
+      function syncWhatsappCheckoutLink() {
+        if (cart.length === 0) {
+          whatsappCheckoutLink.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+          whatsappCheckoutLink.setAttribute('aria-disabled', 'true');
+          whatsappCheckoutLink.classList.add('opacity-50', 'pointer-events-none');
+          copyOrderBtn.disabled = true;
+          copyOrderBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          return;
+        }
+
+        const msg = buildOrderMessage();
+        whatsappCheckoutLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        whatsappCheckoutLink.setAttribute('aria-disabled', 'false');
+        whatsappCheckoutLink.classList.remove('opacity-50', 'pointer-events-none');
+        copyOrderBtn.disabled = false;
+        copyOrderBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      function updateCartUI() {
+        const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+        const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        cartCountBadge.textContent = totalItems;
+        cartTotal.textContent = `$${totalPrice}`;
+
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+              <div class="w-16 h-16 rounded-full bg-brand-iceSoft text-brand flex items-center justify-center mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <p class="text-base font-bold text-ink">Tu carrito está vacío</p>
+              <p class="text-xs sm:text-sm text-ink-muted mt-1 max-w-xs">
+                Agrega tus accesorios favoritos de iPhone, audio, carga, protección o contenido.
+              </p>
+            </div>
+          `;
+          syncWhatsappCheckoutLink();
+          return;
+        }
+
+        syncWhatsappCheckoutLink();
+
+        cartItemsContainer.innerHTML = cart.map(item => `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex items-center gap-3">
+            <div class="w-16 h-16 rounded-xl bg-[#F8FAFC] border border-slate-100 flex items-center justify-center shrink-0 overflow-hidden p-1">
+              <img
+                src="${item.image}"
+                alt="${escapeHtml(item.name)}"
+                onerror="this.onerror=null;this.src='https://placehold.co/120x120/F0F8FF/009FE3?text=Tech';"
+                class="w-full h-full object-contain"
+              />
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <h5 class="text-sm font-bold text-ink truncate">${escapeHtml(item.name)}</h5>
+              <p class="text-xs text-brand font-medium truncate">${escapeHtml(item.variant)}</p>
+              <div class="flex items-center justify-between mt-2">
+                <span class="text-sm font-extrabold text-ink">$${item.price * item.qty}</span>
+
+                <div class="inline-flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
+                  <button
+                    type="button"
+                    data-cart-action="dec"
+                    data-key="${escapeHtml(item.key)}"
+                    aria-label="Restar cantidad"
+                    class="w-7 h-7 flex items-center justify-center rounded-md bg-white text-ink font-bold text-sm hover:bg-sky-50 hover:text-brand transition-colors cursor-pointer"
+                  >−</button>
+                  <span class="w-6 text-center text-xs font-bold text-ink">${item.qty}</span>
+                  <button
+                    type="button"
+                    data-cart-action="inc"
+                    data-key="${escapeHtml(item.key)}"
+                    aria-label="Sumar cantidad"
+                    class="w-7 h-7 flex items-center justify-center rounded-md bg-white text-ink font-bold text-sm hover:bg-sky-50 hover:text-brand transition-colors cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-cart-action="remove"
+              data-key="${escapeHtml(item.key)}"
+              aria-label="Eliminar producto"
+              class="self-start p-1.5 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+
+        cartItemsContainer.querySelectorAll('[data-cart-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const { cartAction, key } = btn.dataset;
+            const item = cart.find(i => i.key === key);
+            if (!item) return;
+
+            if (cartAction === 'inc') item.qty += 1;
+            if (cartAction === 'dec') {
+              item.qty -= 1;
+              if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
+            }
+            if (cartAction === 'remove') {
+              cart = cart.filter(i => i.key !== key);
+            }
+
+            saveCart();
+            updateCartUI();
+          });
+        });
+      }
+
+      function openCart() {
+        cartOverlay.classList.remove('hidden');
+        cartOverlay.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => {
+          cartPanel.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeCart() {
+        cartPanel.classList.add('translate-x-full');
+        cartOverlay.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          cartOverlay.classList.add('hidden');
+        }, 280);
+      }
+
+      function copyOrderToClipboard() {
+        if (cart.length === 0) return;
+        const text = buildOrderMessage();
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'absolute';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand('copy');
+          showToast('Pedido copiado al portapapeles');
+        } catch (err) {
+          showToast('No se pudo copiar el pedido');
+        }
+        document.body.removeChild(helper);
+      }
+
+      // ---------- EVENTOS GLOBALES ----------
+      openCartBtn.addEventListener('click', openCart);
+      heroOpenCartBtn.addEventListener('click', openCart);
+      closeCartBtn.addEventListener('click', closeCart);
+      cartBackdrop.addEventListener('click', closeCart);
+      copyOrderBtn.addEventListener('click', copyOrderToClipboard);
+
+      clearCartBtn.addEventListener('click', () => {
+        if (cart.length === 0) return;
+        cart = [];
+        saveCart();
+        updateCartUI();
+        showToast('Carrito vaciado');
+      });
+
+      instagramBtn.addEventListener('click', () => showToast('Próximamente'));
+      tiktokBtn.addEventListener('click', () => showToast('Próximamente'));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !cartOverlay.classList.contains('hidden')) {
+          closeCart();
+        }
+      });
+
+      // Inicialización
+      renderFilters();
+      renderProducts();
+      updateCartUI();
+    })();
+  </script>
+</body>
+</html>
